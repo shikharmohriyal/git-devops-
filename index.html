@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EME Test Player</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.5/shaka-player.compiled.js"></script>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      text-align: center;
+      font-family: Arial, sans-serif;
+    }
+    video {
+      width: 80%;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>EME DRM Test</h1>
+
+  <video id="video"
+         controls
+         autoplay>
+  </video>
+
+  <script>
+    async function initPlayer() {
+      shaka.polyfill.installAll();
+
+      if (!shaka.Player.isBrowserSupported()) {
+        alert("Browser not supported!");
+        return;
+      }
+
+      const video = document.getElementById('video');
+      const player = new shaka.Player(video);
+
+      // DRM configuration
+      player.configure({
+        drm: {
+          servers: {
+            'com.widevine.alpha': 'https://YOUR_LICENSE_SERVER_URL'
+          }
+        }
+      });
+
+      try {
+        await player.load('https://YOUR_DASH_STREAM_URL/manifest.mpd');
+        console.log('The video has now been loaded!');
+      } catch (error) {
+        console.error('Error loading video', error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initPlayer);
+  </script>
+
+</body>
+</html>
